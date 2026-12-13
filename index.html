@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PlastiCell – Predict how microplastics affect human cells</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#061218;--deep:#0b2530;--line:rgba(160,230,220,.14);--cell:#3fd6c3;--plastic:#ff6b5a;--pearl:#eaf6f4;--mute:#8fb0b0;--amber:#ffc24b}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--ink);color:var(--pearl);font:400 17px/1.6 "Hanken Grotesk",system-ui,sans-serif;overflow-x:hidden}
+h1,h2,h3,.logo{font-family:"Bricolage Grotesque","Hanken Grotesk",sans-serif;letter-spacing:-.02em;line-height:1.05}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--cell);outline-offset:3px}
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none}
+#glow{position:fixed;left:0;top:0;width:420px;height:420px;margin:-210px 0 0 -210px;border-radius:50%;background:radial-gradient(circle,rgba(63,214,195,.16),transparent 65%);z-index:1;pointer-events:none}
+#bar{position:fixed;top:0;left:0;height:3px;width:100%;background:linear-gradient(90deg,var(--cell),var(--plastic));transform:scaleX(0);transform-origin:0 50%;z-index:50}
+main,header,footer{position:relative;z-index:2}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);width:min(1120px,calc(100% - 28px));display:flex;align-items:center;justify-content:space-between;padding:10px 12px 10px 22px;border:1px solid var(--line);border-radius:60px;background:rgba(6,18,24,.6);backdrop-filter:blur(14px);z-index:40}
+.logo{font-weight:800;font-size:21px;display:flex;align-items:center;gap:10px}
+.logo i{width:22px;height:22px;border-radius:50%;border:3px solid var(--cell);position:relative;animation:spin 6s linear infinite}
+.logo i:after{content:"";position:absolute;width:7px;height:7px;background:var(--plastic);border-radius:2px;right:-6px;top:3px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.links{display:flex;gap:26px;font-size:15px;color:var(--mute)}
+.links a{position:relative;padding:4px 0;transition:color .3s}
+.links a:after{content:"";position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--cell);transform:scaleX(0);transform-origin:right;transition:transform .35s}
+.links a:hover{color:var(--pearl)}.links a:hover:after{transform:scaleX(1);transform-origin:left}
+.btn{position:relative;display:inline-flex;align-items:center;gap:10px;padding:14px 26px;border-radius:50px;border:0;font:600 16px "Hanken Grotesk",sans-serif;cursor:pointer;overflow:hidden;color:var(--ink);background:var(--cell);isolation:isolate;transition:box-shadow .4s}
+.btn:before{content:"";position:absolute;inset:0;background:var(--pearl);transform:translateY(101%);border-radius:50% 50% 0 0/40% 40% 0 0;transition:transform .5s cubic-bezier(.2,.8,.2,1),border-radius .5s;z-index:-1}
+.btn:hover:before{transform:translateY(0);border-radius:0}
+.btn:hover{box-shadow:0 0 40px rgba(63,214,195,.45)}
+.btn svg{width:18px;height:18px;transition:transform .35s}.btn:hover svg{transform:translateX(5px) rotate(-45deg)}
+.btn.ghost{background:transparent;color:var(--pearl);border:1px solid var(--line)}
+.btn.ghost:before{background:var(--deep)}
+.btn.sm{padding:10px 20px;font-size:15px}
+/* hero */
+.hero{min-height:100vh;display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center;padding-top:120px;padding-bottom:70px}
+.tag{display:inline-flex;align-items:center;gap:10px;padding:7px 16px;border:1px solid var(--line);border-radius:40px;font-size:14px;color:var(--mute);margin-bottom:26px;background:rgba(11,37,48,.6)}
+.tag b{width:8px;height:8px;border-radius:50%;background:var(--cell);animation:pulse 1.8s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(63,214,195,.7)}100%{box-shadow:0 0 0 12px transparent}}
+h1{font-size:clamp(44px,6.6vw,92px);font-weight:800}
+h1 .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.12em}
+h1 .w span{display:inline-block}
+h1 .p{color:var(--plastic)}h1 .c{color:var(--cell)}
+.lead{max-width:540px;color:var(--mute);margin:26px 0 36px;font-size:19px}
+.cta{display:flex;gap:14px;flex-wrap:wrap}
+.panel{position:relative;border:1px solid var(--line);border-radius:28px;padding:26px;background:linear-gradient(160deg,rgba(11,37,48,.85),rgba(6,18,24,.7));backdrop-filter:blur(10px);transform-style:preserve-3d}
+.panel h3{font-size:18px;display:flex;justify-content:space-between;color:var(--mute);font-weight:500;font-family:"Hanken Grotesk"}
+.panel h3 em{font-style:normal;color:var(--amber);font-size:13px;border:1px solid rgba(255,194,75,.35);padding:2px 10px;border-radius:20px}
+.gauge{position:relative;width:200px;margin:18px auto 8px}
+.gauge svg{width:100%;transform:rotate(-90deg)}
+.gauge circle{fill:none;stroke-width:12;stroke-linecap:round}
+.gauge .tr{stroke:rgba(255,255,255,.07)}.gauge .fg{stroke:var(--cell);stroke-dasharray:515;stroke-dashoffset:515;filter:drop-shadow(0 0 8px rgba(63,214,195,.6))}
+.gauge div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.gauge strong{font:800 46px "Bricolage Grotesque";line-height:1}.gauge small{color:var(--mute);font-size:13px}
+.rows{display:grid;gap:8px;font-size:14px;margin-top:14px}
+.rows div{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:8px;color:var(--mute)}
+.rows b{color:var(--pearl);font-weight:500}
+.chip{position:absolute;padding:8px 14px;border-radius:14px;background:rgba(255,107,90,.12);border:1px solid rgba(255,107,90,.4);font-size:13px;color:#ffb3a9;backdrop-filter:blur(6px)}
+/* marquee */
+.marq{border-block:1px solid var(--line);overflow:hidden;padding:20px 0;background:rgba(11,37,48,.5)}
+.track{display:flex;gap:60px;width:max-content;animation:mq 28s linear infinite;font:700 28px "Bricolage Grotesque";color:transparent;-webkit-text-stroke:1px rgba(234,246,244,.4)}
+.track span:nth-child(3n){color:var(--cell);-webkit-text-stroke:0}
+.marq:hover .track{animation-play-state:paused}
+@keyframes mq{to{transform:translateX(-50%)}}
+section{padding:150px 0}
+h2{font-size:clamp(34px,4.6vw,60px);font-weight:800;max-width:760px}
+.sub{color:var(--mute);max-width:560px;margin-top:16px}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--line);border-radius:26px;overflow:hidden}
+.stat{padding:34px 28px;border-right:1px solid var(--line);transition:background .4s}
+.stat:last-child{border:0}.stat:hover{background:rgba(63,214,195,.07)}
+.stat strong{display:block;font:800 64px "Bricolage Grotesque";color:var(--cell);line-height:1}
+.stat span{color:var(--mute);font-size:15px}
+/* features */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-top:50px}
+.card{--x:50%;--y:50%;position:relative;padding:26px;border-radius:22px;border:1px solid var(--line);background:var(--deep);overflow:hidden;transform-style:preserve-3d;will-change:transform}
+.card:before{content:"";position:absolute;inset:0;background:radial-gradient(260px circle at var(--x) var(--y),rgba(63,214,195,.2),transparent 70%);opacity:0;transition:opacity .35s}
+.card:hover:before{opacity:1}
+.card:after{content:"";position:absolute;inset:0;border-radius:22px;padding:1px;background:radial-gradient(200px circle at var(--x) var(--y),var(--plastic),transparent 70%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity .35s}
+.card:hover:after{opacity:1}
+.ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:rgba(63,214,195,.12);margin-bottom:18px;transition:transform .5s cubic-bezier(.3,1.6,.5,1),background .3s}
+.card:hover .ico{transform:rotate(-12deg) scale(1.15);background:rgba(255,107,90,.18)}
+.ico svg{width:24px;height:24px;stroke:var(--cell);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.card h3{font-size:21px;margin-bottom:8px;position:relative}.card p{color:var(--mute);font-size:15px;position:relative}
+/* curve */
+.demo{display:grid;grid-template-columns:.8fr 1.2fr;gap:50px;align-items:center}
+.chart{border:1px solid var(--line);border-radius:26px;padding:24px;background:var(--deep)}
+.chart svg{width:100%;display:block;overflow:visible}
+.ax{stroke:rgba(255,255,255,.18);stroke-width:1}.gl{stroke:rgba(255,255,255,.06)}
+.chart text{fill:var(--mute);font-size:12px}
+#curve{fill:none;stroke:var(--cell);stroke-width:3.5;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(63,214,195,.7))}
+#band{fill:rgba(63,214,195,.14)}
+#dot{fill:var(--plastic);stroke:var(--ink);stroke-width:3}
+.ctl{display:flex;align-items:center;gap:16px;margin-top:14px;font-size:14px;color:var(--mute)}
+input[type=range]{flex:1;accent-color:var(--plastic);height:4px;cursor:pointer}
+.read{font:800 22px "Bricolage Grotesque";color:var(--pearl);min-width:130px;text-align:right}
+/* steps */
+.steps{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:60px}
+.steps:before{content:"";position:absolute;left:0;right:0;top:27px;height:2px;background:linear-gradient(90deg,var(--cell),var(--plastic));transform:scaleX(var(--l,0));transform-origin:0 50%;opacity:.6}
+.step i{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--ink);border:2px solid var(--cell);font:800 20px "Bricolage Grotesque";font-style:normal;position:relative;margin-bottom:20px;transition:transform .4s,background .3s,color .3s}
+.step:hover i{transform:scale(1.18) rotate(8deg);background:var(--cell);color:var(--ink)}
+.step h3{font-size:22px;margin-bottom:6px}.step p{color:var(--mute);font-size:15px}
+/* honest */
+.honest{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.box{border-radius:26px;padding:34px;border:1px solid var(--line);background:var(--deep);transition:transform .5s cubic-bezier(.2,.8,.2,1),border-color .3s}
+.box:hover{transform:translateY(-8px);border-color:var(--amber)}
+.box h3{font-size:26px;margin-bottom:12px}.box p,.box li{color:var(--mute);font-size:16px}.box ul{padding-left:20px;display:grid;gap:6px}
+.final{text-align:center;padding:120px 0}
+.final h2{margin:0 auto 20px;font-size:clamp(38px,6vw,78px)}.final .sub{margin:0 auto 34px}
+footer{border-top:1px solid var(--line);padding:30px 0;color:var(--mute);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+@media(max-width:900px){.links{display:none}.hero,.demo,.honest{grid-template-columns:1fr}.stats,.steps{grid-template-columns:1fr 1fr}.stat{border-bottom:1px solid var(--line)}.steps:before{display:none}}
+@media(max-width:520px){.stats,.steps{grid-template-columns:1fr}section{padding:130px 0}}
+/* custom cursor: a "cell" ring with an orbiting plastic fragment */
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:90;pointer-events:none}
+#ring,#cur{position:fixed;left:0;top:0;pointer-events:none;display:none;opacity:0}
+#ring.on,#cur.on{opacity:1}
+#ring{z-index:100;width:42px;height:42px;margin:-21px 0 0 -21px;border:1.5px solid var(--cell);border-radius:50%;box-shadow:0 0 18px rgba(63,214,195,.35),inset 0 0 12px rgba(63,214,195,.2);transition:width .3s,height .3s,margin .3s,background .3s,border-color .3s,opacity .3s}
+#ring:before{content:"";position:absolute;inset:-1px;border-radius:50%;background:radial-gradient(circle at 50% 0,var(--plastic) 0 3.5px,transparent 4.5px);animation:spin 2.6s linear infinite}
+#ring.hot{width:76px;height:76px;margin:-38px 0 0 -38px;background:rgba(63,214,195,.1);border-color:var(--plastic)}
+#ring.down{width:26px;height:26px;margin:-13px 0 0 -13px;background:rgba(255,107,90,.3)}
+#cur{z-index:101;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--pearl);box-shadow:0 0 12px var(--cell);transition:opacity .3s}
+@media(pointer:fine){html,body,button,input,.card{cursor:none}a{cursor:default}#ring,#cur{display:block}}
+@media(pointer:coarse){#fx,#ring,#cur{display:none!important}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas><div id="glow"></div><div id="bar"></div>
+<canvas id="fx"></canvas><div id="ring"></div><div id="cur"></div>
+
+<nav>
+  <a href="#top" class="logo"><i></i>PlastiCell</a>
+  <div class="links"><a href="#features">Features</a><a href="#demo">Dose-response</a><a href="#how">How it works</a><a href="#limits">Limits</a></div>
+  <button class="btn sm mag" type="button" data-ai-link><span>Open simulation</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+</nav>
+
+<header id="top" class="wrap hero">
+  <div>
+    <div class="tag"><b></b>Research prototype · simulated values</div>
+    <h1 id="title">
+      <span class="w"><span>See</span></span> <span class="w"><span>how</span></span> <span class="w"><span class="p">microplastics</span></span> <span class="w"><span>reach</span></span> <span class="w"><span>human</span></span> <span class="w"><span class="c">cells.</span></span>
+    </h1>
+    <p class="lead">PlastiCell uses machine learning on published studies to estimate how micro- and nanoplastics change cell viability. Pick a cell line, a plastic and a dose, then see the prediction with its uncertainty.</p>
+    <div class="cta">
+      <button class="btn mag" type="button" data-ai-link><span>Start simulation</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <a class="btn ghost mag" href="#how"><span>How it works</span></a>
+    </div>
+  </div>
+  <div class="panel" id="panel">
+    <h3>Prediction preview <em>sample</em></h3>
+    <div class="gauge">
+      <svg viewBox="0 0 200 200"><circle class="tr" cx="100" cy="100" r="82"/><circle class="fg" id="fg" cx="100" cy="100" r="82"/></svg>
+      <div><strong id="gv">0%</strong><small>cell viability</small></div>
+    </div>
+    <div class="rows">
+      <div>Cell line <b id="r1">Caco-2</b></div>
+      <div>Plastic · size <b id="r2">PS · 50 nm</b></div>
+      <div>Dose · time <b id="r3">100 µg/mL · 24 h</b></div>
+      <div>Uncertainty <b id="r4">± 8%</b></div>
+    </div>
+    <span class="chip" style="top:-16px;right:-10px" data-depth="30">Assay: MTT</span>
+    <span class="chip" style="bottom:70px;left:-26px" data-depth="-24">Spheres</span>
+    <span class="chip" style="bottom:-14px;right:30px" data-depth="20">Surface: COOH</span>
+  </div>
+</header>
+
+<div class="marq" aria-hidden="true"><div class="track" id="track"></div></div>
+
+<main>
+<section class="wrap">
+  <div class="stats">
+    <div class="stat"><strong data-n="5">0</strong><span>human cell models in phase one</span></div>
+    <div class="stat"><strong data-n="4">0</strong><span>viability assays tracked</span></div>
+    <div class="stat"><strong data-n="10">0</strong><span>planned features</span></div>
+    <div class="stat"><strong data-n="7">0</strong><span>website pages</span></div>
+  </div>
+</section>
+
+<section class="wrap" id="features">
+  <h2>One tool. Every factor that moves cell viability.</h2>
+  <p class="sub">Each feature maps to a field we record from published studies, so the website mirrors the science behind the model.</p>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section class="wrap" id="demo">
+  <div class="demo">
+    <div>
+      <h2>Drag the dose. Watch viability fall.</h2>
+      <p class="sub">The dose-response curve shows how cell viability changes as plastic concentration rises. The shaded band is the uncertainty range, because a prediction is never one exact number.</p>
+    </div>
+    <div class="chart">
+      <svg viewBox="0 0 600 320" role="img" aria-label="Illustrative dose-response curve with uncertainty band">
+        <g id="gl"></g>
+        <line class="ax" x1="50" y1="20" x2="50" y2="270"/><line class="ax" x1="50" y1="270" x2="580" y2="270"/>
+        <text x="8" y="30">100%</text><text x="14" y="150">50%</text><text x="24" y="274">0%</text>
+        <text x="50" y="296">Low</text><text x="250" y="296">Plastic concentration</text><text x="546" y="296">High</text>
+        <path id="band" d=""/>
+        <path id="curve" d="M50,50 C200,50 260,60 330,140 S480,238 580,246"/>
+        <circle id="dot" r="9" cx="50" cy="50"/>
+      </svg>
+      <div class="ctl"><span>Concentration</span><input id="rng" type="range" min="0" max="1000" value="0" aria-label="Concentration"><span class="read" id="read">100%</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="how">
+  <h2>From published studies to a prediction.</h2>
+  <div class="steps" id="steps">
+    <div class="step"><i>1</i><h3>Collect</h3><p>Data from peer-reviewed papers, each value linked to its DOI.</p></div>
+    <div class="step"><i>2</i><h3>Clean</h3><p>Records are checked and assay types kept separate, never guessed.</p></div>
+    <div class="step"><i>3</i><h3>Train and test</h3><p>Models are tested on studies they never saw during training.</p></div>
+    <div class="step"><i>4</i><h3>Predict</h3><p>You enter an experiment and get a value, a range and the reasons.</p></div>
+  </div>
+</section>
+
+<section class="wrap" id="limits">
+  <div class="honest">
+    <div class="box"><h3>What it is for</h3><ul><li>Choosing which lab experiments to run first</li><li>Exploring how size, dose and surface change viability</li><li>Showing the evidence behind every estimate</li></ul></div>
+    <div class="box"><h3>What it is not</h3><p>It does not replace laboratory experiments. Values on this prototype are simulated, and final accuracy will be reported only after the model is tested on real data.</p></div>
+  </div>
+</section>
+
+<section class="wrap final">
+  <h2>Ready to run your first simulation?</h2>
+  <p class="sub">Choose a cell line and a plastic, then see what the model predicts.</p>
+  <button class="btn mag" type="button" data-ai-link><span>Start simulation</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+</section>
+</main>
+
+<footer><div class="wrap"><span>PlastiCell · Microplastic and nanoplastic cell viability predictor</span><span>Research prototype for science exhibition</span></div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+gsap.registerPlugin(ScrollTrigger);
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* Simulation links: placeholders for now */
+$$('[data-ai-link]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();location.href='predict.html'}));
+
+/* Build marquee + feature cards */
+const tags=['Caco-2','A549','HepG2','Fibroblasts','LN-229','MTT','MTS','CCK-8','LDH','Polystyrene','Nanoplastics'];
+$('#track').innerHTML=[...tags,...tags].map(t=>`<span>${t}</span>`).join('');
+const ic={
+in:'<path d="M4 6h16M4 12h10M4 18h6"/><circle cx="18" cy="16" r="3"/>',pr:'<path d="M3 17l5-6 4 3 8-9"/>',dr:'<path d="M3 4v16h18"/><path d="M6 8c5 0 6 2 8 6s4 4 6 4"/>',un:'<path d="M3 12c4-8 14-8 18 0-4 8-14 8-18 0z"/>',ai:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',sf:'<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>',mo:'<circle cx="8" cy="8" r="4"/><path d="M13 14l4 6h-8z"/>',as:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/>',re:'<path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h6"/>',pd:'<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>'};
+const F=[['in','Input data','Enter cell type, plastic type, particle size, concentration and exposure time.'],['pr','Viability prediction','The model estimates the percentage of cells that stay alive.'],['dr','Dose-response curve','See how viability changes across concentrations.'],['un','Uncertainty range','Every estimate comes with a range, not a falsely exact number.'],['ai','Explainable AI','See which factors pushed the prediction up or down.'],['sf','Surface charge','Record the charge or chemical coating on particle surfaces.'],['mo','Particle morphology','Choose spheres, irregular fragments and other shapes.'],['as','Assay type','Compare MTT, MTS, CCK-8 and LDH without mixing them up.'],['re','Scientific references','Every data point links to its source study and DOI.'],['pd','PDF report','Export your inputs, results and sources in one report.']];
+$('#grid').innerHTML=F.map(f=>`<article class="card"><div class="ico"><svg viewBox="0 0 24 24">${ic[f[0]]}</svg></div><h3>${f[1]}</h3><p>${f[2]}</p></article>`).join('');
+
+/* Background: drifting plastic particles that dodge the cursor */
+const cv=$('#bg'),cx=cv.getContext('2d');let W,H,P=[],m={x:-999,y:-999};
+function size(){W=cv.width=innerWidth;H=cv.height=innerHeight;P=Array.from({length:Math.min(90,W/14|0)},()=>({x:Math.random()*W,y:Math.random()*H,r:2+Math.random()*7,vx:(Math.random()-.5)*.3,vy:-.1-Math.random()*.35,a:Math.random()*6,sq:Math.random()<.35,c:Math.random()<.2?'63,214,195':'255,107,90'}))}
+addEventListener('resize',size);size();
+addEventListener('pointermove',e=>{m.x=e.clientX;m.y=e.clientY});
+(function draw(){cx.clearRect(0,0,W,H);
+ for(const p of P){const dx=p.x-m.x,dy=p.y-m.y,d=Math.hypot(dx,dy);if(d<150){p.x+=dx/d*(150-d)*.04;p.y+=dy/d*(150-d)*.04}
+  p.x+=p.vx;p.y+=p.vy;p.a+=.01;if(p.y<-20){p.y=H+20;p.x=Math.random()*W}if(p.x<-20)p.x=W+20;if(p.x>W+20)p.x=-20;
+  cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=`rgba(${p.c},.35)`;cx.strokeStyle=`rgba(${p.c},.7)`;cx.lineWidth=1;cx.beginPath();
+  if(p.sq){cx.moveTo(-p.r,-p.r*.6);cx.lineTo(p.r*.8,-p.r);cx.lineTo(p.r,p.r*.7);cx.lineTo(-p.r*.5,p.r);cx.closePath()}else cx.arc(0,0,p.r,0,7);
+  cx.fill();cx.stroke();cx.restore()}
+ requestAnimationFrame(draw)})();
+
+/* Cursor glow, scroll bar */
+const gx=gsap.quickTo('#glow','x',{duration:.6,ease:'power3'}),gy=gsap.quickTo('#glow','y',{duration:.6,ease:'power3'});
+addEventListener('pointermove',e=>{gx(e.clientX);gy(e.clientY)});
+gsap.to('#bar',{scaleX:1,ease:'none',scrollTrigger:{scrub:.3,start:0,end:'max'}});
+
+/* Hero intro */
+if(!calm){
+ const tl=gsap.timeline({defaults:{ease:'power4.out'}});
+ tl.from('nav',{y:-80,opacity:0,duration:.9})
+   .from('.tag',{y:20,opacity:0,duration:.7},'-=.5')
+   .from('#title .w span',{yPercent:110,rotate:6,duration:1,stagger:.08},'-=.4')
+   .from('.lead',{y:24,opacity:0,duration:.8},'-=.5')
+   .from('.cta .btn',{scale:.6,opacity:0,duration:.8,stagger:.12,ease:'back.out(2)'},'-=.5')
+   .from('#panel',{x:80,opacity:0,rotateY:-25,duration:1.2},'-=1.2')
+   .from('.chip',{scale:0,opacity:0,stagger:.15,duration:.7,ease:'back.out(3)'},'-=.4');
+ gsap.to('.chip',{y:'+=10',duration:2.4,yoyo:true,repeat:-1,ease:'sine.inOut',stagger:.4});
+}
+
+/* Hero gauge cycles through sample predictions (illustrative only) */
+const S=[[86,'Caco-2','PS · 50 nm','10 µg/mL · 24 h','± 6%'],[61,'A549','PS · 50 nm','100 µg/mL · 24 h','± 8%'],[38,'HepG2','PE · 20 nm','250 µg/mL · 48 h','± 11%'],[72,'Fibroblasts','PS · 200 nm','50 µg/mL · 24 h','± 7%']];
+const v={n:0};let si=0;
+function gauge(){const s=S[si++%S.length];['r1','r2','r3','r4'].forEach((id,i)=>{const el=$('#'+id);gsap.to(el,{opacity:0,y:-6,duration:.25,onComplete(){el.textContent=s[i+1];gsap.to(el,{opacity:1,y:0,duration:.35})}})});
+ gsap.to('#fg',{strokeDashoffset:515*(1-s[0]/100),duration:1.6,ease:'power3.out'});
+ gsap.to(v,{n:s[0],duration:1.6,ease:'power3.out',onUpdate(){$('#gv').textContent=Math.round(v.n)+'%'}});
+ gsap.delayedCall(4,gauge)}
+gsap.delayedCall(1.6,gauge);
+
+/* Panel 3D tilt + chip parallax; card spotlight + tilt */
+const panel=$('#panel');
+panel.addEventListener('pointermove',e=>{const r=panel.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+ gsap.to(panel,{rotateY:x*14,rotateX:-y*14,transformPerspective:900,duration:.5});
+ $$('.chip').forEach(c=>gsap.to(c,{x:x*+c.dataset.depth,duration:.5}))});
+panel.addEventListener('pointerleave',()=>{gsap.to(panel,{rotateX:0,rotateY:0,duration:.8,ease:'elastic.out(1,.5)'});gsap.to('.chip',{x:0,duration:.8})});
+$$('.card').forEach(c=>{
+ c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;c.style.setProperty('--x',x+'px');c.style.setProperty('--y',y+'px');
+  gsap.to(c,{rotateY:(x/r.width-.5)*10,rotateX:-(y/r.height-.5)*10,transformPerspective:700,y:-6,duration:.4})});
+ c.addEventListener('pointerleave',()=>gsap.to(c,{rotateX:0,rotateY:0,y:0,duration:.7,ease:'elastic.out(1,.6)'}))});
+
+/* Magnetic buttons */
+$$('.mag').forEach(b=>{b.addEventListener('pointermove',e=>{const r=b.getBoundingClientRect();gsap.to(b,{x:(e.clientX-r.left-r.width/2)*.3,y:(e.clientY-r.top-r.height/2)*.4,duration:.4})});
+ b.addEventListener('pointerleave',()=>gsap.to(b,{x:0,y:0,duration:.8,ease:'elastic.out(1,.4)'}))});
+
+/* Scroll reveals */
+if(!calm){
+ gsap.from('.stat',{y:60,opacity:0,stagger:.12,duration:.9,ease:'power3.out',scrollTrigger:{trigger:'.stats',start:'top 85%'}});
+ gsap.from('.card',{y:70,opacity:0,scale:.92,stagger:{each:.07,from:'random'},duration:.8,ease:'back.out(1.4)',scrollTrigger:{trigger:'#grid',start:'top 85%'}});
+ $$('h2').forEach(h=>gsap.from(h,{clipPath:'inset(0 100% 0 0)',x:-30,opacity:0,duration:1.1,ease:'power4.out',scrollTrigger:{trigger:h,start:'top 88%'}}));
+ gsap.from('.step',{y:50,opacity:0,stagger:.2,duration:.8,scrollTrigger:{trigger:'#steps',start:'top 80%'}});
+ gsap.to('#steps',{'--l':1,duration:1.8,ease:'power2.inOut',scrollTrigger:{trigger:'#steps',start:'top 80%'}});
+ gsap.from('.box',{y:60,opacity:0,stagger:.2,duration:.9,scrollTrigger:{trigger:'.honest',start:'top 85%'}});
+ gsap.from('.final .btn',{scale:.5,opacity:0,duration:1,ease:'elastic.out(1,.5)',scrollTrigger:{trigger:'.final',start:'top 70%'}});
+ gsap.to('.hero .panel',{yPercent:-8,ease:'none',scrollTrigger:{trigger:'.hero',scrub:1,start:'top top',end:'bottom top'}});
+}
+$$('[data-n]').forEach(el=>{const o={n:0},t=+el.dataset.n;ScrollTrigger.create({trigger:el,start:'top 90%',once:true,onEnter:()=>gsap.to(o,{n:t,duration:1.8,ease:'power2.out',onUpdate(){el.textContent=Math.round(o.n)}})})});
+
+/* Dose-response curve: draw on scroll, then drag the dot along it */
+const curve=$('#curve'),L=curve.getTotalLength(),dot=$('#dot'),band=$('#band');
+$('#gl').innerHTML=[70,120,170,220].map(y=>`<line class="gl" x1="50" x2="580" y1="${y}" y2="${y}"/>`).join('');
+const pts=n=>Array.from({length:n+1},(_,i)=>curve.getPointAtLength(L*i/n));
+const up=pts(30),dn=up.slice().reverse();
+band.setAttribute('d','M'+up.map((p,i)=>`${p.x},${Math.max(20,p.y-(10+i*1.1))}`).join('L')+'L'+dn.map((p,i)=>`${p.x},${Math.min(270,p.y+(10+(30-i)*1.1))}`).join('L')+'Z');
+function place(t){const p=curve.getPointAtLength(L*t);dot.setAttribute('cx',p.x);dot.setAttribute('cy',p.y);
+ const via=Math.round((270-p.y)/220*100);$('#read').textContent=via+'% ± '+(6+Math.round(t*9))+'%'}
+$('#rng').addEventListener('input',e=>{place(e.target.value/1000);gsap.fromTo(dot,{attr:{r:14}},{attr:{r:9},duration:.4,ease:'back.out(3)'})});
+place(0);
+
+/* Custom cursor, follower particles, move trail and click bursts */
+const fx=$('#fx'),fc=fx.getContext('2d'),ring=$('#ring'),cur=$('#cur');
+function fs(){fx.width=innerWidth;fx.height=innerHeight}addEventListener('resize',fs);fs();
+const finePointer=matchMedia('(pointer:fine)').matches;
+const M={x:innerWidth/2,y:innerHeight/2,seen:false},qx=gsap.quickTo(ring,'x',{duration:.4,ease:'power3'}),qy=gsap.quickTo(ring,'y',{duration:.4,ease:'power3'}),sx=gsap.quickSetter(cur,'x','px'),sy=gsap.quickSetter(cur,'y','px');
+const FOL=Array.from({length:7},(_,i)=>({x:M.x,y:M.y,k:.2-i*.022,a:i*.9,d:22+i*7,r:5.5-i*.45,c:i%3?'255,107,90':'63,214,195',sq:i%2,rot:0}));
+const T=[],R=[],col=()=>Math.random()<.65?'255,107,90':'63,214,195';
+function emit(x,y,n,burst){for(let i=0;i<n;i++){const a=Math.random()*6.283,s=burst?2+Math.random()*6:.3+Math.random();T.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-(burst?0:.3),r:burst?2+Math.random()*4.5:1.5+Math.random()*3,l:1,f:burst?.016+Math.random()*.012:.03,fr:burst?.95:.98,g:burst?.04:.02,rot:Math.random()*6,sq:Math.random()<.45,c:col()})}if(T.length>500)T.splice(0,T.length-500)}
+addEventListener('pointermove',e=>{if(!finePointer)return;const d=Math.hypot(e.clientX-M.x,e.clientY-M.y);M.x=e.clientX;M.y=e.clientY;
+ if(!M.seen){M.seen=true;ring.classList.add('on');cur.classList.add('on');FOL.forEach(f=>{f.x=M.x;f.y=M.y});gsap.set(ring,{x:M.x,y:M.y})}
+ qx(M.x);qy(M.y);sx(M.x);sy(M.y);
+ ring.classList.toggle('hot',!!e.target.closest('button,input,.card'));
+ if(!calm)emit(M.x,M.y,Math.min(3,1+(d/25|0)),false)});
+addEventListener('pointerdown',e=>{if(!finePointer)return;ring.classList.add('down');if(calm)return;
+ emit(e.clientX,e.clientY,30,true);R.push({x:e.clientX,y:e.clientY,r:6,a:1},{x:e.clientX,y:e.clientY,r:2,a:.7});
+ FOL.forEach(f=>{f.x+=(Math.random()-.5)*120;f.y+=(Math.random()-.5)*120})});
+addEventListener('pointerup',()=>ring.classList.remove('down'));
+const shape=(x,y,r,rot,sq)=>{fc.save();fc.translate(x,y);fc.rotate(rot);fc.beginPath();if(sq){fc.moveTo(-r,-r*.6);fc.lineTo(r*.8,-r);fc.lineTo(r,r*.7);fc.lineTo(-r*.5,r);fc.closePath()}else fc.arc(0,0,r,0,7);fc.fill();fc.stroke();fc.restore()};
+(function loop(t){fc.clearRect(0,0,fx.width,fx.height);
+ for(let i=R.length-1;i>=0;i--){const w=R[i];w.r+=7;w.a-=.025;if(w.a<=0){R.splice(i,1);continue}fc.strokeStyle=`rgba(63,214,195,${w.a})`;fc.lineWidth=2;fc.beginPath();fc.arc(w.x,w.y,w.r,0,7);fc.stroke()}
+ for(let i=T.length-1;i>=0;i--){const p=T[i];p.vx*=p.fr;p.vy=p.vy*p.fr+p.g;p.x+=p.vx;p.y+=p.vy;p.rot+=.1;p.l-=p.f;if(p.l<=0){T.splice(i,1);continue}
+  fc.fillStyle=`rgba(${p.c},${p.l*.55})`;fc.strokeStyle=`rgba(${p.c},${p.l})`;fc.lineWidth=1;shape(p.x,p.y,p.r,p.rot,p.sq)}
+ if(M.seen&&!calm){fc.shadowBlur=14;FOL.forEach((f,i)=>{const s=i%2?1:-1;f.x+=(M.x+Math.cos(t/600*s+f.a)*f.d-f.x)*f.k;f.y+=(M.y+Math.sin(t/600*s+f.a)*f.d-f.y)*f.k;f.rot+=.05;
+  fc.shadowColor=`rgb(${f.c})`;fc.fillStyle=`rgba(${f.c},.6)`;fc.strokeStyle=`rgba(${f.c},.95)`;shape(f.x,f.y,f.r,f.rot,f.sq)});fc.shadowBlur=0}
+ requestAnimationFrame(loop)})(0);
+if(!calm){
+ gsap.set(curve,{strokeDasharray:L,strokeDashoffset:L});gsap.set([band,dot],{opacity:0});
+ gsap.timeline({scrollTrigger:{trigger:'.chart',start:'top 75%'}}).to(curve,{strokeDashoffset:0,duration:2,ease:'power2.inOut'}).to(band,{opacity:1,duration:1},'-=.8').to(dot,{opacity:1,duration:.4,ease:'back.out(3)'},'-=.4');
+}
+</script>
+</body>
+</html>
